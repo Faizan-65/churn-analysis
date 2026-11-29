@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 1 * 1024 * 1024  # 1MB cap, rejects oversized bodies with 413
 
 MODEL_VERSION = "v0.0.0-unset"
 
@@ -17,6 +18,8 @@ def model_info():
 
 @app.post("/predict")
 def predict():
+    if request.content_length and request.content_type and "application/json" not in request.content_type:
+        return jsonify(error="Content-Type must be application/json"), 415
     payload = request.get_json(silent=True)
     if not payload:
         return jsonify(error="invalid or missing JSON body"), 400
