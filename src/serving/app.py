@@ -1,6 +1,9 @@
 from flask import Flask, jsonify, request
 
+from src.monitoring.metrics import init_metrics
+
 app = Flask(__name__)
+init_metrics(app)
 
 MODEL_VERSION = "v0.0.0-unset"
 
