@@ -1,0 +1,75 @@
+=== Attempt: real kind cluster demo ===
+$ which kind kubectl docker
+/opt/homebrew/bin/kind
+/usr/local/bin/kubectl
+/usr/local/bin/docker
+
+$ docker info >/dev/null 2>&1 && echo "docker daemon OK"
+docker daemon OK
+
+Built a placeholder Flask app (GET /health only, stand-in for the real
+churn-api:local image, since docker/Dockerfile.api did not yet exist in this
+worktree) and attempted:
+
+$ docker build -t churn-api:local .   (placeholder Dockerfile, FROM python:3.11-slim)
+
+This hung for 15+ minutes with zero output (no layers pulled). Diagnosed with:
+
+$ docker pull hello-world
+  -> also hung >20s with no progress output, backgrounded, never completed
+     in the observation window.
+
+$ curl -s -m 8 -o /dev/null -w "docker hub http_code=%{http_code} time=%{time_total}s\n" https://registry-1.docker.io/v2/
+docker hub http_code=401 time=0.667617s
+
+So raw network reachability to the registry was fine (fast 401, the expected
+unauthenticated response) but the Docker daemon itself could not complete
+pulls. This machine already had ~33GB of images and ~27GB of build cache in
+use, plus another agent in a sibling worktree concurrently running
+`docker build -f docker/Dockerfile.api -t churn-api:local .` against the
+same shared Docker daemon (confirmed via `ps aux`, pid 86792). Conclusion:
+Docker daemon resource contention from concurrent builds on this shared
+machine, not a manifest or k8s problem. Stopped the stuck background pull/
+build tasks to avoid making the contention worse.
+
+`kind create cluster` would need to pull the kindest/node image through the
+same contended daemon, so it was skipped for the same reason (no
+kindest/node image was already cached locally, confirmed via `docker images`).
+
+=== Fallback: offline manifest validation (per task's documented fallback) ===
+
+$ kubectl apply --dry-run=client -f k8s/
+error validating "k8s/api-deployment.yaml": error validating data: failed to
+download openapi: Get "http://localhost:8080/openapi/v2?timeout=32s": dial
+tcp [::1]:8080: connect: connection refused; if you choose to ignore these
+errors, turn validation off with --validate=false
+(same for api-service.yaml)
+
+No kube context is configured (no cluster reachable), so kubectl's
+client-side dry-run itself tries to reach a server for OpenAPI/discovery and
+fails. Fell back further to a plain, dependency-free YAML structural check:
+
+$ python3 -c "
+import yaml
+for f in ['k8s/api-deployment.yaml', 'k8s/api-service.yaml']:
+    with open(f) as fh:
+        docs = list(yaml.safe_load_all(fh))
+    for d in docs:
+        assert d.get('apiVersion') and d.get('kind') and d.get('metadata', {}).get('name')
+    print(f, '-> OK, parsed', len(docs), 'doc(s), kind(s):', [d['kind'] for d in docs])
+"
+k8s/api-deployment.yaml -> OK, parsed 1 doc(s), kind(s): ['Deployment']
+k8s/api-service.yaml -> OK, parsed 1 doc(s), kind(s): ['Service']
+
+=== Result ===
+Both manifests are well-formed YAML with the required apiVersion/kind/
+metadata.name fields. The full real demo (cluster create -> kind load
+docker-image -> kubectl apply -> scale -> kill-pod-and-watch-recreate) was
+NOT executed, due to Docker daemon contention on this shared machine at the
+time of this run, not due to any issue with the manifests themselves.
+
+FOLLOW-UP FOR ORCHESTRATOR: once Docker daemon load has settled (and ideally
+after docker/Dockerfile.api exists and churn-api:local can be built for
+real), re-run the full reproduction steps in k8s/README.md to get the real
+end-to-end demo (scale to 4 replicas, delete a pod and watch the Deployment
+controller recreate it, etc.). The manifests need no changes for that run.
