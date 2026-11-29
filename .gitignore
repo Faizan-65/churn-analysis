@@ -4,5 +4,6 @@ __pycache__/
 venv/
 .env
 mlruns/
+mlflow.db
 *.pdf
 .DS_Store
