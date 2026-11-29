@@ -10,3 +10,4 @@ bentoml
 kfp==2.18.2
 pyyaml
 ruff
+feast

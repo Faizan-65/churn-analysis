@@ -8,3 +8,5 @@ mlflow.db
 *.pdf
 .DS_Store
 pipelines/kubeflow/local_outputs/
+feature_store/feature_repo/data/*.db
+feature_store/feature_repo/data/*.parquet
