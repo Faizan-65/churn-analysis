@@ -1,0 +1,332 @@
+# PIPELINE DEFINITION
+# Name: churn-prediction-pipeline
+# Inputs:
+#    raw_path: str [Default: 'data/raw/telco_customer_churn.csv']
+components:
+  comp-evaluate:
+    executorLabel: exec-evaluate
+    inputDefinitions:
+      artifacts:
+        X_test:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+        model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+        y_test:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+    outputDefinitions:
+      artifacts:
+        metrics:
+          artifactType:
+            schemaTitle: system.Metrics
+            schemaVersion: 0.0.1
+  comp-ingest-and-validate:
+    executorLabel: exec-ingest-and-validate
+    inputDefinitions:
+      parameters:
+        raw_path:
+          parameterType: STRING
+    outputDefinitions:
+      artifacts:
+        valid_data:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+  comp-preprocess:
+    executorLabel: exec-preprocess
+    inputDefinitions:
+      artifacts:
+        valid_data:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+    outputDefinitions:
+      artifacts:
+        X_out:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+        y_out:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+  comp-train:
+    executorLabel: exec-train
+    inputDefinitions:
+      artifacts:
+        X:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+        y:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+    outputDefinitions:
+      artifacts:
+        X_test_out:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+        model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+        y_test_out:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+deploymentSpec:
+  executors:
+    exec-evaluate:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - evaluate
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'pandas==2.3.3'\
+          \ 'scikit-learn==1.9.1'  &&  python3 -m pip install --quiet --no-warn-script-location\
+          \ 'kfp==2.18.2' '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"\
+          3.9\"' && \"$0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef evaluate(\n    model: Input[Model],\n    X_test: Input[Dataset],\n\
+          \    y_test: Input[Dataset],\n    metrics: Output[Metrics],\n):\n    import\
+          \ pickle\n\n    import pandas as pd\n    from sklearn.metrics import accuracy_score,\
+          \ f1_score, precision_score, recall_score\n\n    # module-level constants\
+          \ aren't captured by KFP lightweight components, only the function body\
+          \ is\n    ACCURACY_THRESHOLD = 0.7\n\n    with open(model.path, \"rb\")\
+          \ as f:\n        clf = pickle.load(f)\n\n    X_df = pd.read_csv(X_test.path)\n\
+          \    y_df = pd.read_csv(y_test.path)[\"Churn\"]\n    preds = clf.predict(X_df)\n\
+          \n    result = {\n        \"accuracy\": accuracy_score(y_df, preds),\n \
+          \       \"precision\": precision_score(y_df, preds),\n        \"recall\"\
+          : recall_score(y_df, preds),\n        \"f1\": f1_score(y_df, preds),\n \
+          \   }\n    for key, value in result.items():\n        metrics.log_metric(key,\
+          \ value)\n    print(f\"evaluate: {result}\")\n\n    if result[\"accuracy\"\
+          ] < ACCURACY_THRESHOLD:\n        raise ValueError(f\"model accuracy {result['accuracy']:.3f}\
+          \ below threshold {ACCURACY_THRESHOLD}\")\n\n"
+        image: python:3.11-slim
+    exec-ingest-and-validate:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - ingest_and_validate
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'pandas==2.3.3'\
+          \ 'pydantic==2.14.4'  &&  python3 -m pip install --quiet --no-warn-script-location\
+          \ 'kfp==2.18.2' '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"\
+          3.9\"' && \"$0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef ingest_and_validate(raw_path: str, valid_data: Output[Dataset]):\n\
+          \    from typing import Literal\n\n    import pandas as pd\n    from pydantic\
+          \ import BaseModel, ValidationError\n\n    class ChurnRecord(BaseModel):\n\
+          \        customerID: str\n        gender: Literal[\"Male\", \"Female\"]\n\
+          \        SeniorCitizen: Literal[0, 1]\n        Partner: Literal[\"Yes\"\
+          , \"No\"]\n        Dependents: Literal[\"Yes\", \"No\"]\n        tenure:\
+          \ int\n        PhoneService: Literal[\"Yes\", \"No\"]\n        MultipleLines:\
+          \ str\n        InternetService: str\n        OnlineSecurity: str\n     \
+          \   OnlineBackup: str\n        DeviceProtection: str\n        TechSupport:\
+          \ str\n        StreamingTV: str\n        StreamingMovies: str\n        Contract:\
+          \ str\n        PaperlessBilling: Literal[\"Yes\", \"No\"]\n        PaymentMethod:\
+          \ str\n        MonthlyCharges: float\n        TotalCharges: float\n    \
+          \    Churn: Literal[\"Yes\", \"No\"]\n\n    df = pd.read_csv(raw_path)\n\
+          \    valid_rows = []\n    error_count = 0\n    for _, row in df.iterrows():\n\
+          \        try:\n            valid_rows.append(ChurnRecord(**row.to_dict()).model_dump())\n\
+          \        except ValidationError:\n            error_count += 1\n\n    valid_df\
+          \ = pd.DataFrame(valid_rows)\n    print(f\"ingest_and_validate: {len(valid_df)}\
+          \ valid rows, {error_count} rejected\")\n    valid_df.to_csv(valid_data.path,\
+          \ index=False)\n\n"
+        image: python:3.11-slim
+    exec-preprocess:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - preprocess
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'pandas==2.3.3'\
+          \  &&  python3 -m pip install --quiet --no-warn-script-location 'kfp==2.18.2'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef preprocess(valid_data: Input[Dataset], X_out: Output[Dataset],\
+          \ y_out: Output[Dataset]):\n    import pandas as pd\n\n    TARGET_COL =\
+          \ \"Churn\"\n    DROP_COLS = [\"customerID\"]\n\n    df = pd.read_csv(valid_data.path).drop(columns=DROP_COLS)\n\
+          \    y = (df[TARGET_COL] == \"Yes\").astype(int)\n    X = pd.get_dummies(df.drop(columns=[TARGET_COL]),\
+          \ drop_first=True)\n\n    print(f\"preprocess: X shape {X.shape}, churn\
+          \ rate {y.mean():.3f}\")\n    X.to_csv(X_out.path, index=False)\n    y.to_csv(y_out.path,\
+          \ index=False, header=[\"Churn\"])\n\n"
+        image: python:3.11-slim
+    exec-train:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - train
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'pandas==2.3.3'\
+          \ 'scikit-learn==1.9.1'  &&  python3 -m pip install --quiet --no-warn-script-location\
+          \ 'kfp==2.18.2' '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"\
+          3.9\"' && \"$0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef train(\n    X: Input[Dataset],\n    y: Input[Dataset],\n    model:\
+          \ Output[Model],\n    X_test_out: Output[Dataset],\n    y_test_out: Output[Dataset],\n\
+          ):\n    import pickle\n\n    import pandas as pd\n    from sklearn.ensemble\
+          \ import RandomForestClassifier\n    from sklearn.model_selection import\
+          \ train_test_split\n\n    X_df = pd.read_csv(X.path)\n    y_df = pd.read_csv(y.path)[\"\
+          Churn\"]\n\n    X_train, X_test, y_train, y_test = train_test_split(\n \
+          \       X_df, y_df, test_size=0.2, random_state=42, stratify=y_df\n    )\n\
+          \n    clf = RandomForestClassifier(random_state=42)\n    clf.fit(X_train,\
+          \ y_train)\n\n    print(f\"train: fit RandomForestClassifier on {len(X_train)}\
+          \ rows, {X_train.shape[1]} features\")\n    with open(model.path, \"wb\"\
+          ) as f:\n        pickle.dump(clf, f)\n    X_test.to_csv(X_test_out.path,\
+          \ index=False)\n    y_test.to_csv(y_test_out.path, index=False, header=[\"\
+          Churn\"])\n\n"
+        image: python:3.11-slim
+pipelineInfo:
+  name: churn-prediction-pipeline
+root:
+  dag:
+    tasks:
+      evaluate:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-evaluate
+        dependentTasks:
+        - train
+        inputs:
+          artifacts:
+            X_test:
+              taskOutputArtifact:
+                outputArtifactKey: X_test_out
+                producerTask: train
+            model:
+              taskOutputArtifact:
+                outputArtifactKey: model
+                producerTask: train
+            y_test:
+              taskOutputArtifact:
+                outputArtifactKey: y_test_out
+                producerTask: train
+        taskInfo:
+          name: evaluate
+      ingest-and-validate:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-ingest-and-validate
+        inputs:
+          parameters:
+            raw_path:
+              componentInputParameter: raw_path
+        taskInfo:
+          name: ingest-and-validate
+      preprocess:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-preprocess
+        dependentTasks:
+        - ingest-and-validate
+        inputs:
+          artifacts:
+            valid_data:
+              taskOutputArtifact:
+                outputArtifactKey: valid_data
+                producerTask: ingest-and-validate
+        taskInfo:
+          name: preprocess
+      train:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-train
+        dependentTasks:
+        - preprocess
+        inputs:
+          artifacts:
+            X:
+              taskOutputArtifact:
+                outputArtifactKey: X_out
+                producerTask: preprocess
+            y:
+              taskOutputArtifact:
+                outputArtifactKey: y_out
+                producerTask: preprocess
+        taskInfo:
+          name: train
+  inputDefinitions:
+    parameters:
+      raw_path:
+        defaultValue: data/raw/telco_customer_churn.csv
+        isOptional: true
+        parameterType: STRING
+schemaVersion: 2.1.0
+sdkVersion: kfp-2.18.2

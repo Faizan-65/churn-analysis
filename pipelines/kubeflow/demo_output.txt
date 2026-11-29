@@ -1,0 +1,296 @@
+13:21:44.860 - INFO - Running pipeline: [95m'churn-prediction-pipeline'[0m
+--------------------------------------------------------------------------------
+13:21:44.862 - INFO - Executing task [96m'ingest-and-validate'[0m
+13:21:44.862 - INFO - Streamed logs:
+
+    [KFP Executor 2026-11-29 13:21:56,591 INFO]: Looking for component `ingest_and_validate` in --component_module_path `/var/folders/b3/03fgvdrj7lg15919phpj80x00000gn/T/tmp.wIANGKZ8LY/ephemeral_component.py`
+    [KFP Executor 2026-11-29 13:21:56,591 INFO]: Loading KFP component "ingest_and_validate" from /var/folders/b3/03fgvdrj7lg15919phpj80x00000gn/T/tmp.wIANGKZ8LY/ephemeral_component.py (directory "/var/folders/b3/03fgvdrj7lg15919phpj80x00000gn/T/tmp.wIANGKZ8LY" and module name "ephemeral_component")
+    [KFP Executor 2026-11-29 13:21:56,591 INFO]: Got executor_input:
+    {
+        "inputs": {
+            "parameterValues": {
+                "raw_path": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/data/raw/telco_customer_churn.csv"
+            }
+        },
+        "outputs": {
+            "artifacts": {
+                "valid_data": {
+                    "artifacts": [
+                        {
+                            "name": "valid_data",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/ingest-and-validate/valid_data",
+                            "metadata": {}
+                        }
+                    ]
+                }
+            },
+            "outputFile": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/ingest-and-validate/executor_output.json"
+        }
+    }
+    ingest_and_validate: 7032 valid rows, 11 rejected
+    [KFP Executor 2026-11-29 13:22:13,694 WARNING]: Automatic preview unavailable for output 'valid_data'; its artifact is unchanged: Automatic previews require directory artifacts; single-file outputs are left unchanged.
+    [KFP Executor 2026-11-29 13:22:13,694 INFO]: Wrote executor output file to /Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/ingest-and-validate/executor_output.json.
+    
+
+13:22:14.157 - INFO - Task [96m'ingest-and-validate'[0m finished with status [92mSUCCESS[0m
+13:22:14.158 - INFO - Task [96m'ingest-and-validate'[0m outputs:
+    valid_data: Dataset( name='valid_data',
+                         uri='/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/ingest-and-validate/valid_data',
+                         metadata={} )
+--------------------------------------------------------------------------------
+13:22:14.159 - INFO - Executing task [96m'preprocess'[0m
+13:22:14.159 - INFO - Streamed logs:
+
+    [KFP Executor 2026-11-29 13:22:24,278 INFO]: Looking for component `preprocess` in --component_module_path `/var/folders/b3/03fgvdrj7lg15919phpj80x00000gn/T/tmp.KY0pfm63HP/ephemeral_component.py`
+    [KFP Executor 2026-11-29 13:22:24,278 INFO]: Loading KFP component "preprocess" from /var/folders/b3/03fgvdrj7lg15919phpj80x00000gn/T/tmp.KY0pfm63HP/ephemeral_component.py (directory "/var/folders/b3/03fgvdrj7lg15919phpj80x00000gn/T/tmp.KY0pfm63HP" and module name "ephemeral_component")
+    [KFP Executor 2026-11-29 13:22:24,279 INFO]: Got executor_input:
+    {
+        "inputs": {
+            "artifacts": {
+                "valid_data": {
+                    "artifacts": [
+                        {
+                            "name": "valid_data",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/ingest-and-validate/valid_data",
+                            "metadata": {}
+                        }
+                    ]
+                }
+            }
+        },
+        "outputs": {
+            "artifacts": {
+                "y_out": {
+                    "artifacts": [
+                        {
+                            "name": "y_out",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/preprocess/y_out",
+                            "metadata": {}
+                        }
+                    ]
+                },
+                "X_out": {
+                    "artifacts": [
+                        {
+                            "name": "X_out",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/preprocess/X_out",
+                            "metadata": {}
+                        }
+                    ]
+                }
+            },
+            "outputFile": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/preprocess/executor_output.json"
+        }
+    }
+    preprocess: X shape (7032, 30), churn rate 0.266
+    [KFP Executor 2026-11-29 13:22:41,114 WARNING]: Automatic preview unavailable for output 'y_out'; its artifact is unchanged: Automatic previews require directory artifacts; single-file outputs are left unchanged.
+    [KFP Executor 2026-11-29 13:22:41,114 WARNING]: Automatic preview unavailable for output 'X_out'; its artifact is unchanged: Automatic previews require directory artifacts; single-file outputs are left unchanged.
+    [KFP Executor 2026-11-29 13:22:41,114 INFO]: Wrote executor output file to /Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/preprocess/executor_output.json.
+    
+
+13:22:41.778 - INFO - Task [96m'preprocess'[0m finished with status [92mSUCCESS[0m
+13:22:41.779 - INFO - Task [96m'preprocess'[0m outputs:
+    y_out: Dataset( name='y_out',
+                    uri='/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/preprocess/y_out',
+                    metadata={} )
+    X_out: Dataset( name='X_out',
+                    uri='/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/preprocess/X_out',
+                    metadata={} )
+--------------------------------------------------------------------------------
+13:22:41.780 - INFO - Executing task [96m'train'[0m
+13:22:41.780 - INFO - Streamed logs:
+
+    [KFP Executor 2026-11-29 13:22:56,816 INFO]: Looking for component `train` in --component_module_path `/var/folders/b3/03fgvdrj7lg15919phpj80x00000gn/T/tmp.T90fJ6SqR2/ephemeral_component.py`
+    [KFP Executor 2026-11-29 13:22:56,816 INFO]: Loading KFP component "train" from /var/folders/b3/03fgvdrj7lg15919phpj80x00000gn/T/tmp.T90fJ6SqR2/ephemeral_component.py (directory "/var/folders/b3/03fgvdrj7lg15919phpj80x00000gn/T/tmp.T90fJ6SqR2" and module name "ephemeral_component")
+    [KFP Executor 2026-11-29 13:22:56,817 INFO]: Got executor_input:
+    {
+        "inputs": {
+            "artifacts": {
+                "X": {
+                    "artifacts": [
+                        {
+                            "name": "X_out",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/preprocess/X_out",
+                            "metadata": {}
+                        }
+                    ]
+                },
+                "y": {
+                    "artifacts": [
+                        {
+                            "name": "y_out",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/preprocess/y_out",
+                            "metadata": {}
+                        }
+                    ]
+                }
+            }
+        },
+        "outputs": {
+            "artifacts": {
+                "model": {
+                    "artifacts": [
+                        {
+                            "name": "model",
+                            "type": {
+                                "schemaTitle": "system.Model",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/train/model",
+                            "metadata": {}
+                        }
+                    ]
+                },
+                "X_test_out": {
+                    "artifacts": [
+                        {
+                            "name": "X_test_out",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/train/X_test_out",
+                            "metadata": {}
+                        }
+                    ]
+                },
+                "y_test_out": {
+                    "artifacts": [
+                        {
+                            "name": "y_test_out",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/train/y_test_out",
+                            "metadata": {}
+                        }
+                    ]
+                }
+            },
+            "outputFile": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/train/executor_output.json"
+        }
+    }
+    train: fit RandomForestClassifier on 5625 rows, 30 features
+    [KFP Executor 2026-11-29 13:24:00,347 WARNING]: Automatic preview unavailable for output 'model'; its artifact is unchanged: Automatic previews require directory artifacts; single-file outputs are left unchanged.
+    [KFP Executor 2026-11-29 13:24:00,348 WARNING]: Automatic preview unavailable for output 'X_test_out'; its artifact is unchanged: Automatic previews require directory artifacts; single-file outputs are left unchanged.
+    [KFP Executor 2026-11-29 13:24:00,348 WARNING]: Automatic preview unavailable for output 'y_test_out'; its artifact is unchanged: Automatic previews require directory artifacts; single-file outputs are left unchanged.
+    [KFP Executor 2026-11-29 13:24:00,348 INFO]: Wrote executor output file to /Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/train/executor_output.json.
+    
+
+13:24:01.264 - INFO - Task [96m'train'[0m finished with status [92mSUCCESS[0m
+13:24:01.269 - INFO - Task [96m'train'[0m outputs:
+    model: Model( name='model',
+                  uri='/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/train/model',
+                  metadata={} )
+    X_test_out: Dataset( name='X_test_out',
+                         uri='/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/train/X_test_out',
+                         metadata={} )
+    y_test_out: Dataset( name='y_test_out',
+                         uri='/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/train/y_test_out',
+                         metadata={} )
+--------------------------------------------------------------------------------
+13:24:01.272 - INFO - Executing task [96m'evaluate'[0m
+13:24:01.272 - INFO - Streamed logs:
+
+    [KFP Executor 2026-11-29 13:24:14,929 INFO]: Looking for component `evaluate` in --component_module_path `/var/folders/b3/03fgvdrj7lg15919phpj80x00000gn/T/tmp.bAQjJiVvXe/ephemeral_component.py`
+    [KFP Executor 2026-11-29 13:24:14,929 INFO]: Loading KFP component "evaluate" from /var/folders/b3/03fgvdrj7lg15919phpj80x00000gn/T/tmp.bAQjJiVvXe/ephemeral_component.py (directory "/var/folders/b3/03fgvdrj7lg15919phpj80x00000gn/T/tmp.bAQjJiVvXe" and module name "ephemeral_component")
+    [KFP Executor 2026-11-29 13:24:14,929 INFO]: Got executor_input:
+    {
+        "inputs": {
+            "artifacts": {
+                "model": {
+                    "artifacts": [
+                        {
+                            "name": "model",
+                            "type": {
+                                "schemaTitle": "system.Model",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/train/model",
+                            "metadata": {}
+                        }
+                    ]
+                },
+                "X_test": {
+                    "artifacts": [
+                        {
+                            "name": "X_test_out",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/train/X_test_out",
+                            "metadata": {}
+                        }
+                    ]
+                },
+                "y_test": {
+                    "artifacts": [
+                        {
+                            "name": "y_test_out",
+                            "type": {
+                                "schemaTitle": "system.Dataset",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/train/y_test_out",
+                            "metadata": {}
+                        }
+                    ]
+                }
+            }
+        },
+        "outputs": {
+            "artifacts": {
+                "metrics": {
+                    "artifacts": [
+                        {
+                            "name": "metrics",
+                            "type": {
+                                "schemaTitle": "system.Metrics",
+                                "schemaVersion": "0.0.1"
+                            },
+                            "uri": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/evaluate/metrics",
+                            "metadata": {}
+                        }
+                    ]
+                }
+            },
+            "outputFile": "/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/evaluate/executor_output.json"
+        }
+    }
+    evaluate: {'accuracy': 0.7874911158493249, 'precision': 0.6221498371335505, 'recall': 0.5106951871657754, 'f1': 0.5609397944199707}
+    [KFP Executor 2026-11-29 13:25:33,456 INFO]: Wrote executor output file to /Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/evaluate/executor_output.json.
+    
+
+13:25:34.430 - INFO - Task [96m'evaluate'[0m finished with status [92mSUCCESS[0m
+13:25:34.431 - INFO - Task [96m'evaluate'[0m outputs:
+    metrics: Metrics( name='metrics',
+                      uri='/Users/dev/Documents/Campus/MLOPS Project/.claude/worktrees/agent-a7faf203979f9852f/pipelines/kubeflow/local_outputs/churn-prediction-pipeline-2026-11-29-13-21-44-860217/evaluate/metrics',
+                      metadata={'precision': 0.6221498371335505, 'accuracy': 0.7874911158493249, 'recall': 0.5106951871657754, 'f1': 0.5609397944199707} )
+--------------------------------------------------------------------------------
+13:25:34.431 - INFO - Pipeline [95m'churn-prediction-pipeline'[0m finished with status [92mSUCCESS[0m

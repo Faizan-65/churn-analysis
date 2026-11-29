@@ -5,3 +5,5 @@ pydantic
 mlflow==2.17.2
 sqlalchemy<2.1
 pytest
+kfp==2.18.2
+pyyaml
