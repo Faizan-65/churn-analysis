@@ -7,3 +7,4 @@ mlruns/
 mlflow.db
 *.pdf
 .DS_Store
+pipelines/kubeflow/local_outputs/
