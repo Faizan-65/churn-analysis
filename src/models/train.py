@@ -39,6 +39,7 @@ def run_training(raw_path: str, tracking_uri: str | None = None):
         mlflow.log_param("random_state", model.random_state)
         mlflow.log_metrics(metrics)
         mlflow.sklearn.log_model(model, "model")
+        mlflow.log_dict({"columns": list(X.columns)}, "feature_columns.json")
 
     return model, metrics
 

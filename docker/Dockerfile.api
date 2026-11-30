@@ -6,6 +6,9 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src/ src/
+COPY serving/ serving/
+COPY mlflow.db mlflow.db
+COPY mlruns/ mlruns/
 
 RUN useradd -m appuser && chown -R appuser:appuser /app
 USER appuser

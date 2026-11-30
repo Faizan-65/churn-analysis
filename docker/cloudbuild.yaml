@@ -1,0 +1,5 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-f', 'docker/Dockerfile.api', '-t', 'us-central1-docker.pkg.dev/speculo-staging/churn-api-repo/churn-api:v1', '.']
+images:
+  - 'us-central1-docker.pkg.dev/speculo-staging/churn-api-repo/churn-api:v1'
