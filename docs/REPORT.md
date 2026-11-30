@@ -1,6 +1,6 @@
 # Churn Prediction MLOps Project: Technical Report
 
-Repo: `Faizan-65/churn-analysis` (public). Dataset: IBM Telco Customer Churn, see `docs/DATASET.md`.
+Repo: `Faizan-65/churn-analysis` (public). Dataset: IBM Telco Customer Churn.
 
 **Team:** Faizan Aslam, Sami Ur Rehman, Faizan Atif.
 
@@ -11,7 +11,7 @@ Evidently, and the Kubernetes scaling demo all run locally, through Docker Compo
 Only the Flask API leaves the laptop, deployed on GCP (`speculo-staging`) through Artifact Registry
 and Cloud Run. The spec allows local infrastructure instead of forcing everything onto a hosted
 cluster, and there was no reason to spend real money on a shared company project just to tick a
-box. Full diagram in `docs/ARCHITECTURE.md`.
+box.
 
 ```
 raw CSV -> DVC/DagsHub -> Feast -> Airflow (schedule+validate) -> Kubeflow (preprocess/train/eval)
@@ -93,8 +93,7 @@ re-validate data and re-run training.
 
 ## Security and Risk
 
-Four risks identified (full detail in `docs/RISK_ASSESSMENT.md`, `docs/SECURITY.md`), three already
-mitigated in code: (1) fairness, `gender`/`SeniorCitizen` flow into training with no fairness check
+Four risks identified, three already mitigated in code: (1) fairness, `gender`/`SeniorCitizen` flow into training with no fairness check
 yet; (2) API abuse, fixed, `/predict` now caps body size and rejects non-JSON content types without
 breaking existing tests; (3) credential leakage, mitigated, tokens and GCP auth never live in git,
 only in gitignored local config or GitHub secrets with least-privilege IAM; (4) dataset licensing,
